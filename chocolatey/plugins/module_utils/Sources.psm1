@@ -215,7 +215,7 @@ function New-ChocolateySource {
         disabled = $false
         source_username = $Username
         priority = $Priority
-        certificate = $Certificate
+        certificate = if ($PSBoundParameters.ContainsKey('Certificate')) { $Certificate } else { $null }
         bypass_proxy = $BypassProxy.IsPresent
         allow_self_service = $AllowSelfService.IsPresent
         admin_only = $AdminOnly.IsPresent
