@@ -55,6 +55,26 @@
     that:
     - not create_again is changed
 
+- name: update source credentials without a certificate
+  win_chocolatey_source:
+    name: chocolatey
+    source: https://community.chocolatey.org/api/v2/
+    source_username: username
+    source_password: password
+  register: update_credentials
+  diff: true
+
+- name: assert source certificate is unchanged in the diff
+  assert:
+    that:
+    - update_credentials is changed
+    - update_credentials.diff.before.certificate == update_credentials.diff.after.certificate
+    - update_credentials.diff.after.certificate == None
+
+- name: check source after credential update
+  choco_source:
+  register: update_credentials_actual
+
 - name: remove source (check mode)
   win_chocolatey_source:
     name: chocolatey
@@ -70,7 +90,7 @@
   assert:
     that:
     - remove_check is changed
-    - remove_actual_check.sources == create_actual.sources
+    - remove_actual_check.sources == update_credentials_actual.sources
 
 - name: remove source
   win_chocolatey_source:
